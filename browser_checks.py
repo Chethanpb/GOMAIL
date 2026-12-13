@@ -54,6 +54,7 @@ class BrowserChecks(StaticLiveServerTestCase):
         self.sign_in()
         page = self.page
         page.get_by_role("link", name="Compose", exact=True).click()
+        expect(page.locator("#copy-toggle")).to_be_visible()
         page.locator("#id_to").fill(self.address)
         page.locator("#id_subject").fill("Browser round trip")
         page.locator("#id_body").fill("An autosaved note.")
@@ -65,7 +66,7 @@ class BrowserChecks(StaticLiveServerTestCase):
             "name": "hello.txt", "mimeType": "text/plain", "buffer": b"hello",
         })
         page.get_by_role("button", name="Send", exact=True).click()
-        page.get_by_text("Browser round trip", exact=True).click()
+        page.locator(".mail-row .subject", has_text="Browser round trip").click()
         expect(page.locator(".letter")).to_have_text("An autosaved note.")
         expect(page.locator(".file")).to_contain_text("hello.txt")
         page.locator(".reader-tools").get_by_role("button", name="Star", exact=True).click()

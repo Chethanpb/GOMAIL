@@ -80,15 +80,19 @@ function scheduleSave() {
   }, 1000);
 }
 
+function textChanged() {
+  revision += 1;
+  statusLine.textContent = "Unsaved changes";
+  scheduleSave();
+}
+
 editor.addEventListener("input", event => {
   if (event.target.type === "file" || event.target.type === "checkbox") {
     showFilenames();
     statusLine.textContent = "Save draft to keep file changes.";
     return;
   }
-  revision += 1;
-  statusLine.textContent = "Unsaved changes";
-  scheduleSave();
+  textChanged();
 });
 
 editor.addEventListener("submit", async event => {
@@ -123,3 +127,12 @@ window.addEventListener("pageshow", event => {
 });
 
 setupCopyFields();
+
+// An autofill or fast typist can change a field before this deferred script loads.
+const textFields = editor.querySelectorAll('input[type="text"], textarea');
+for (const field of textFields) {
+  if (field.value !== field.defaultValue) {
+    textChanged();
+    break;
+  }
+}

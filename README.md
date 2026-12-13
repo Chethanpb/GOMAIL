@@ -113,7 +113,7 @@ Set environment variables in the shell or hosting environment before starting Dj
 | `GOMAIL_SECRET_KEY` | Generated locally | Required with debug disabled |
 | `GOMAIL_HOSTS` | Loopback hosts | Comma-separated hostnames |
 
-For MySQL, install `mysqlclient` and set `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD`. Optional `MYSQL_HOST` and `MYSQL_PORT` default to `127.0.0.1` and `3306`. Create the empty database with the `utf8mb4` character set, then run migrations against it. Changing the database setting does not move existing data.
+For MySQL, run `python -m pip install -r requirements-mysql.txt` and set `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD`. Optional `MYSQL_HOST` and `MYSQL_PORT` default to `127.0.0.1` and `3306`. Create the empty database with the `utf8mb4` character set, then run migrations against it. Changing the database setting does not move existing data.
 
 ## Deployment considerations
 
