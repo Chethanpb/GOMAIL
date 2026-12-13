@@ -7,7 +7,7 @@
       {% icon 'inbox' %} Inbox {% if unread %}<span class="count">{{ unread }}</span>{% endif %}
     </a>
     <a href="{% url 'mail:inbox' %}?folder=starred" {% if folder == 'starred' %}aria-current="page"{% endif %}>
-      {% icon 'starred' %} Starred
+      {% icon 'star' %} Starred
     </a>
     <a href="{% url 'mail:inbox' %}?folder=sent" {% if folder == 'sent' %}aria-current="page"{% endif %}>
       {% icon 'sent' %} Sent

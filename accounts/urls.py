@@ -13,7 +13,7 @@ sign_in = LoginView.as_view(
 )
 change_password = PasswordChangeView.as_view(
     template_name="accounts/password.html",
-    success_url=reverse_lazy("accounts:profile") + "?changed=1",
+    success_url=reverse_lazy("accounts:profile", query={"changed": 1}),
 )
 
 urlpatterns = [
