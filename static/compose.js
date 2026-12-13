@@ -50,7 +50,9 @@ async function saveText() {
   data.delete("remove");
   statusLine.textContent = "Saving…";
   try {
-    const result = await fetch(editor.action, { method: "POST", body: data });
+    // The two action buttons shadow the native form.action property.
+    const url = editor.getAttribute("action");
+    const result = await fetch(url, { method: "POST", body: data });
     if (!result.ok || result.redirected) {
       throw new Error("Draft not saved");
     }

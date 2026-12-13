@@ -31,8 +31,23 @@ class BrowserChecks(StaticLiveServerTestCase):
         expect(page.get_by_role("heading", name="Inbox")).to_be_visible()
 
     def assert_no_overflow(self):
+        self.page.wait_for_load_state("load")
         width = self.page.evaluate("document.documentElement.scrollWidth")
-        self.assertLessEqual(width, self.page.viewport_size["width"])
+        viewport = self.page.viewport_size["width"]
+        if width > viewport:
+            elements = self.page.evaluate("""
+                () => {
+                  const overflow = [];
+                  for (const node of document.querySelectorAll("body *")) {
+                    const rect = node.getBoundingClientRect();
+                    if (rect.right > window.innerWidth + 1) {
+                      overflow.push([node.tagName, node.className, rect.right]);
+                    }
+                  }
+                  return overflow.slice(0, 10);
+                }
+            """)
+            self.fail(f"Page width {width} exceeds {viewport}. Overflowing elements {elements}")
         self.assertEqual(self.errors, [])
 
     def test_desktop_autosave_and_delivery(self):
