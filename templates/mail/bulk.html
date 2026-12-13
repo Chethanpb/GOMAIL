@@ -1,0 +1,21 @@
+{% load mail_ui %}
+<form id="bulk" class="bulk" action="{% url 'mail:action' %}{% querystring %}" method="post">
+  {% csrf_token %}
+  <input type="checkbox" id="select-all" aria-label="Select all on this page">
+  <span id="selection" class="subtle" aria-live="polite">Select</span>
+  <div class="bulk-actions">
+    <button class="icon-button" name="action" value="read" title="Mark read" aria-label="Mark read">{% icon "read" %}</button>
+    <button class="icon-button" name="action" value="unread" title="Mark unread" aria-label="Mark unread">{% icon "all" %}</button>
+    {% if folder == "trash" %}
+      <button class="icon-button" name="action" value="restore" title="Restore" aria-label="Restore">{% icon "restore" %}</button>
+      <button class="icon-button" name="action" value="delete" data-confirm="Permanently delete the selected copies?" title="Delete forever" aria-label="Delete forever">{% icon "trash" %}</button>
+    {% else %}
+      {% if folder == "inbox" %}
+        <button class="icon-button" name="action" value="archive" title="Archive" aria-label="Archive">{% icon "archive" %}</button>
+      {% elif folder == "archive" %}
+        <button class="icon-button" name="action" value="unarchive" title="Move to inbox" aria-label="Move to inbox">{% icon "inbox" %}</button>
+      {% endif %}
+      <button class="icon-button" name="action" value="trash" title="Move to trash" aria-label="Move to trash">{% icon "trash" %}</button>
+    {% endif %}
+  </div>
+</form>

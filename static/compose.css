@@ -1,0 +1,27 @@
+.composer { display: flex; flex-direction: column; overflow-y: auto; }
+.composer .heading { border-bottom: 1px solid var(--line); padding: 18px 26px; }
+.composer h1 { font-size: 1.32rem; }
+#composer { padding: 0 26px 24px; flex: 1; display: flex; flex-direction: column; }
+.compose-line, .saved-file, .uploads { display: flex; align-items: center; gap: 10px; }
+.compose-line { border-bottom: 1px solid var(--line); min-height: 52px; }
+.compose-line label { color: var(--muted); font-size: .9rem; }
+.compose-line input[type=text], #composer textarea { padding: 12px 3px; border: none; outline: 0; flex: 1; }
+.compose-line:focus-within { border-color: var(--accent); }
+.hint { padding: 12px 0 5px; }
+#composer textarea { min-height: 190px; line-height: 1.75; margin-block: 10px; resize: none; }
+#composer textarea:focus { box-shadow: 0 2px var(--lavender); }
+.uploads { margin-top: 14px; flex-wrap: wrap; }
+.uploads label { background: var(--bg); cursor: pointer; }
+#files { max-width: 100%; border: none; padding: 4px; font-size: .84rem; }
+.saved-file { justify-content: space-between; padding-block: 8px; font-size: .88rem; }
+.saved-file label { white-space: nowrap; }
+#filenames { font-size: .85rem; overflow-wrap: anywhere; }
+#filenames:empty { display: none; }
+#composer footer { margin-top: 15px; padding-top: 19px; border-top: 1px solid var(--line); justify-content: flex-start; flex-wrap: wrap; }
+#composer .primary { padding-inline: 26px; }
+#save-status { margin-left: auto; }
+@media (max-width: 650px) {
+  #composer { padding: 0 17px 18px; }
+  .composer .heading { padding: 14px 17px; }
+  #save-status { width: 100%; }
+}

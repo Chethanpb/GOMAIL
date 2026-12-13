@@ -1,0 +1,6 @@
+{% load mail_ui %}
+{% if item.is_starred %}
+  <button class="icon-button starred" name="action" value="unstar" aria-label="Unstar" title="Unstar">{% icon "star" %}</button>
+{% else %}
+  <button class="icon-button star" name="action" value="star" aria-label="Star" title="Star">{% icon "star" %}</button>
+{% endif %}

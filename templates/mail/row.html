@@ -1,0 +1,23 @@
+{% load mail_ui %}
+<article class="mail-row {% if not item.is_read %}unread{% endif %} {% if item.pk == selected.pk %}current{% endif %}">
+  <input form="bulk" type="checkbox" name="items" value="{{ item.pk }}" aria-label="Select {{ item.message.title }}">
+  <a class="open-row" href="{% querystring open=item.pk %}">
+    <span class="avatar color-{{ item.message.sender.color }}">{{ item.message.sender.initials }}</span>
+    <span class="sender clip">
+      {% if item.is_author %}To {{ item.message.to|default:item.message.cc|default:item.message.bcc }}{% else %}{{ item.message.sender.name }}{% endif %}
+    </span>
+    <span class="preview clip">
+      <span class="subject">{{ item.message.title }}</span>
+      <span class="snippet">{{ item.message.body|truncatechars:120 }}</span>
+    </span>
+    <span class="metadata">
+      {% for label in item.labels.all %}<span class="dot {{ label.color }}" title="{{ label.name }}"></span>{% endfor %}
+      {% if item.has_files %}{% icon "attach" %}{% endif %}
+      <time>{{ item.received_at|mail_time }}</time>
+    </span>
+  </a>
+  <form method="post" action="{% url 'mail:action' %}{% querystring %}">
+    {% csrf_token %}<input type="hidden" name="items" value="{{ item.pk }}">
+    {% include "mail/star.html" %}
+  </form>
+</article>

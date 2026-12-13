@@ -1,0 +1,55 @@
+{% extends "mail/layout.html" %}
+{% load static mail_ui %}
+{% block title %}Compose{% endblock %}
+{% block extra %}
+<link rel="stylesheet" href="{% static 'compose.css' %}">
+<script defer src="{% static 'compose.js' %}"></script>
+{% endblock %}
+{% block workspace %}
+<section class="composer">
+  <div class="heading">
+    <h1>{% if draft %}Edit draft{% else %}New message{% endif %}</h1>
+    <span class="spacer"></span>
+    <a class="icon-button" href="{% url 'mail:inbox' %}" title="Close" aria-label="Close">{% icon "close" %}</a>
+  </div>
+  <form method="post" enctype="multipart/form-data" id="composer" action="{% url 'mail:submit' %}">
+    {% csrf_token %}
+    {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+    {{ form.non_field_errors }}
+    <div class="compose-line">
+      <label for="id_to">To</label>{{ form.to }}
+      <button type="button" class="quiet" id="copy-toggle" hidden>Cc / Bcc</button>
+    </div>
+    {{ form.to.errors }}
+    <div id="copy-fields">
+      <div class="compose-line"><label for="id_cc">Cc</label>{{ form.cc }}</div>
+      {{ form.cc.errors }}
+      <div class="compose-line"><label for="id_bcc">Bcc</label>{{ form.bcc }}</div>
+      {{ form.bcc.errors }}
+    </div>
+    <small class="hint">Separate @{{ mail_domain }} addresses or usernames with commas.</small>
+    <div class="compose-line"><label for="id_subject">Subject</label>{{ form.subject }}</div>
+    {{ form.subject.errors }}
+    <label for="id_body" class="visually-hidden">Message</label>
+    {{ form.body }}{{ form.body.errors }}
+    {% if forwarding %}<small>Original attachments will be included when you save or send.</small>{% endif %}
+    {% for file in files %}
+      <div class="saved-file">
+        <a class="clip" href="{% url 'mail:download' file.pk %}">{{ file.name }}</a>
+        <label><input type="checkbox" name="remove" value="{{ file.pk }}"> Remove</label>
+      </div>
+    {% endfor %}
+    <div class="uploads">
+      <label class="quiet" for="files">{% icon "attach" %} Attach files</label>
+      <input id="files" name="files" type="file" multiple>
+      <small>5 files, 10 MB total</small>
+    </div>
+    <ul id="filenames"></ul>
+    <footer class="actions">
+      <button class="primary" name="action" value="send">{% icon "sent" %} Send</button>
+      <button class="quiet" name="action" value="save">Save draft</button>
+      <small id="save-status" aria-live="polite"></small>
+    </footer>
+  </form>
+</section>
+{% endblock %}

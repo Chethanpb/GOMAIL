@@ -1,0 +1,18 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Mail{% endblock %} · GOMAIL</title>
+  <link rel="icon" href="{% static 'logo.svg' %}">
+  <link rel="stylesheet" href="{% static 'base.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% for message in messages %}
+    <div role="status" class="notice {{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</body>
+</html>

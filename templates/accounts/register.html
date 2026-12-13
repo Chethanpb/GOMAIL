@@ -1,0 +1,20 @@
+{% extends "accounts/layout.html" %}
+{% block title %}Create an account{% endblock %}
+{% block form %}
+<h1>Create your account</h1>
+<p>Send and receive mail with other @{{ mail_domain }} users.</p>
+<form method="post" class="stack">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <label>Full name{{ form.display_name }}{{ form.display_name.errors }}</label>
+  <label>Choose your address
+    <span class="address">{{ form.username }}<span>@{{ mail_domain }}</span></span>
+    {{ form.username.errors }}
+  </label>
+  <label>Password{{ form.password1 }}{{ form.password1.errors }}</label>
+  <small>Use at least 8 characters and avoid common passwords.</small>
+  <label>Confirm password{{ form.password2 }}{{ form.password2.errors }}</label>
+  <button class="primary">Create account</button>
+</form>
+<p>Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+{% endblock %}

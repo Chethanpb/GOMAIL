@@ -1,0 +1,14 @@
+{% extends "accounts/layout.html" %}
+{% block title %}Profile{% endblock %}
+{% block form %}
+<h1>Your profile</h1>
+<p>{{ user.address }}</p>
+{% if request.GET.changed %}<p role="status">Password changed.</p>{% endif %}
+<form method="post" class="stack">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <small>Your signature goes at the end of new messages.</small>
+  <button class="primary">Save changes</button>
+</form>
+<p><a href="{% url 'accounts:password' %}">Change password</a> · <a href="{% url 'mail:inbox' %}">Back to inbox</a></p>
+{% endblock %}

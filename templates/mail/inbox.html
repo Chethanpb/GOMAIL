@@ -1,0 +1,77 @@
+{% extends "mail/layout.html" %}
+{% load mail_ui %}
+{% block title %}{{ title }}{% endblock %}
+{% block workspace %}
+<div class="workspace {% if selected %}reading{% endif %}">
+  <section class="list-pane">
+    <div class="heading">
+      <h1 class="clip">{% if term %}Search results{% else %}{{ title }}{% endif %}</h1>
+      <span class="total">{{ page.paginator.count }}</span>
+      <span class="spacer"></span>
+      {% if active_label %}
+        <form action="{% url 'mail:delete-label' active_label.pk %}" method="post">
+          {% csrf_token %}
+          <button class="icon-button" title="Remove label" aria-label="Remove label" data-confirm="Remove this label? Messages will be kept.">{% icon "trash" %}</button>
+        </form>
+      {% endif %}
+      <a class="icon-button" href="{% url 'mail:inbox' %}{% querystring open=None %}" title="Refresh" aria-label="Refresh">{% icon "reload" %}</a>
+    </div>
+    {% if folder != "drafts" %}
+      <nav class="tabs" aria-label="Filter messages">
+        <a href="{% url 'mail:inbox' %}{% querystring filter=None page=None open=None %}" {% if not kind %}aria-current="page"{% endif %}>All</a>
+        <a href="{% url 'mail:inbox' %}{% querystring filter='unread' page=None open=None %}" {% if kind == "unread" %}aria-current="page"{% endif %}>Unread</a>
+        <a href="{% url 'mail:inbox' %}{% querystring filter='files' page=None open=None %}" {% if kind == "files" %}aria-current="page"{% endif %}>Attachments</a>
+      </nav>
+    {% endif %}
+    {% if page.object_list %}
+      {% if folder != "drafts" %}{% include "mail/bulk.html" %}{% endif %}
+      <div class="rows">
+        {% for item in page %}
+          {% if folder == "drafts" %}
+            {% include "mail/draft_row.html" with draft=item %}
+          {% else %}
+            {% include "mail/row.html" %}
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="pagination">
+        <span>{{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span>
+        {% if page.has_previous %}
+          <a href="{% url 'mail:inbox' %}{% querystring page=page.previous_page_number open=None %}" aria-label="Previous page">{% icon "left" %}</a>
+        {% endif %}
+        {% if page.has_next %}
+          <a href="{% url 'mail:inbox' %}{% querystring page=page.next_page_number open=None %}" aria-label="Next page">{% icon "right" %}</a>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <div class="empty-icon">{% icon "inbox" %}</div>
+        {% if term or kind %}
+          <h2>No matching mail</h2>
+          <a href="{% url 'mail:inbox' %}{% querystring q=None filter=None page=None open=None %}">Clear filters</a>
+        {% elif folder == "inbox" %}
+          <h2>Your inbox is empty</h2>
+          <p>Try sending a message to yourself at <strong>{{ user.address }}</strong>.</p>
+          <a class="primary" href="{% url 'mail:compose' %}">Write a message</a>
+        {% else %}
+          <h2>No messages here</h2>
+          <a href="{% url 'mail:inbox' %}">Back to inbox</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+  {% if selected %}{% include "mail/reader.html" with item=selected letter=selected.message %}{% endif %}
+</div>
+{% if request.GET.new_label %}
+  <div class="overlay">
+    <form method="post" action="{% url 'mail:create-label' %}" class="dialog stack">
+      {% csrf_token %}<h2>New label</h2>
+      {{ label_form.as_p }}
+      <div class="actions">
+        <a class="quiet" href="{% url 'mail:inbox' %}">Cancel</a>
+        <button class="primary">Create label</button>
+      </div>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

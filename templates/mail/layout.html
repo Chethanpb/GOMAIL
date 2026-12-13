@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static mail_ui %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'mailbox.css' %}">
+<script defer src="{% static 'mailbox.js' %}"></script>
+{% block extra %}{% endblock %}
+{% endblock %}
+{% block content %}
+<div class="shell">
+  <input id="nav-toggle" type="checkbox" class="nav-toggle visually-hidden">
+  <label for="nav-toggle" class="shade" aria-label="Close menu"></label>
+  {% include "mail/sidebar.html" %}
+  <main>
+    <header class="topbar">
+      <label for="nav-toggle" class="mobile-menu icon-button" aria-label="Menu">{% icon "menu" %}</label>
+      <form class="search" action="{% url 'mail:inbox' %}" role="search">
+        {% icon "search" %}
+        <input type="hidden" name="folder" value="all">
+        <input type="search" name="q" value="{{ term }}" maxlength="150" aria-label="Search mail" placeholder="Search mail">
+        {% if term %}
+          <a href="{% url 'mail:inbox' %}" aria-label="Clear search">{% icon "close" %}</a>
+        {% else %}
+          <kbd>/</kbd>
+        {% endif %}
+      </form>
+      <a class="account-link" href="{% url 'accounts:profile' %}" title="Account settings">
+        <span>{{ user.name }}</span><b class="avatar color-{{ user.color }}">{{ user.initials }}</b>
+      </a>
+    </header>
+    {% block workspace %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

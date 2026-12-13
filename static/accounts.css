@@ -1,0 +1,46 @@
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(450px, 47%) 1fr;
+  padding: 18px;
+  background: #fff;
+}
+.account-panel {
+  width: min(78%, 420px);
+  margin: auto;
+  min-height: calc(100vh - 36px);
+  padding: 28px 0;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 36px;
+}
+.account-body { width: 100%; margin: auto 0; }
+.account-body h1 { font-size: clamp(1.85rem, 2.4vw, 2.5rem); margin-bottom: 10px; }
+.account-body p { color: var(--muted); line-height: 1.5; }
+.account-body form { margin: 27px 0; }
+.account-body .primary { min-height: 48px; margin-top: 5px; }
+.account-body .helptext, .account-body ul { font-size: .83rem; }
+.address {
+  margin-top: 7px;
+  border: 1px solid #d8dbe6;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  padding-right: 13px;
+  color: var(--muted);
+}
+.address input[type=text] { margin: 0; border: 0; color: var(--ink); }
+.art {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 75% 15%, #a3a3ff, transparent 55%), #5855e5;
+  border-radius: 26px;
+  overflow: hidden;
+}
+.art img { width: 100%; max-width: 780px; }
+@media (max-width: 830px) {
+  .auth { display: block; }
+  .account-panel { width: min(94%, 440px); }
+  .art { display: none; }
+}

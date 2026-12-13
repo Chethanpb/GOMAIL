@@ -1,0 +1,13 @@
+{% load mail_ui %}
+<article class="mail-row draft-row">
+  <a class="open-row" href="{% url 'mail:edit' draft.pk %}">
+    <span class="avatar color-1">{% icon "drafts" %}</span>
+    <span class="sender clip">{{ draft.to|default:"No recipient" }}</span>
+    <span class="clip"><span class="subject">{{ draft.title }}</span> <span class="snippet">{{ draft.body|truncatechars:100 }}</span></span>
+    <time>{{ draft.updated_at|mail_time }}</time>
+  </a>
+  <form method="post" action="{% url 'mail:discard' draft.pk %}">
+    {% csrf_token %}<input type="hidden" name="version" value="{{ draft.version }}">
+    <button class="icon-button" data-confirm="Discard this draft?" aria-label="Discard draft">{% icon "trash" %}</button>
+  </form>
+</article>

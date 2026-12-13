@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'accounts.css' %}">{% endblock %}
+{% block content %}
+<main class="auth">
+  <section class="account-panel">
+    {% include "brand.html" %}
+    <div class="account-body">{% block form %}{% endblock %}</div>
+    <small>GOMAIL &nbsp; / &nbsp; @{{ mail_domain }}</small>
+  </section>
+  <aside class="art" aria-hidden="true">
+    <img src="{% static 'post.svg' %}" alt="">
+  </aside>
+</main>
+{% endblock %}

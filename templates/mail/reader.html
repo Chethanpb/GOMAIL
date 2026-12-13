@@ -1,0 +1,86 @@
+{% load mail_ui %}
+<section class="reader" aria-label="Open message">
+  <div class="reader-tools">
+    <a href="{% url 'mail:inbox' %}{% querystring open=None %}" class="icon-button" title="Back to list" aria-label="Back to list">{% icon "back" %}</a>
+    <span class="spacer"></span>
+    <form class="actions" method="post" action="{% url 'mail:action' %}{% querystring %}">
+      {% csrf_token %}<input type="hidden" name="items" value="{{ item.pk }}">
+      {% include "mail/star.html" %}
+      <button name="action" value="unread" class="icon-button" title="Mark unread" aria-label="Mark unread">{% icon "all" %}</button>
+      {% if item.folder == "trash" %}
+        <button name="action" value="restore" class="quiet">{% icon "restore" %} Restore</button>
+        <button name="action" value="delete" class="icon-button" data-confirm="Permanently delete your copy?" aria-label="Delete forever" title="Delete forever">{% icon "trash" %}</button>
+      {% else %}
+        {% if item.folder == "inbox" %}
+          <button name="action" value="archive" class="icon-button" aria-label="Archive" title="Archive">{% icon "archive" %}</button>
+        {% elif item.folder == "archive" %}
+          <button name="action" value="unarchive" class="icon-button" aria-label="Move to inbox" title="Move to inbox">{% icon "inbox" %}</button>
+        {% endif %}
+        <button name="action" value="trash" class="icon-button" aria-label="Move to trash" title="Move to trash">{% icon "trash" %}</button>
+      {% endif %}
+    </form>
+  </div>
+  <div class="reading-body">
+    <h2>{{ letter.title }}</h2>
+    <div class="tags">
+      {% for label in item.labels.all %}
+        <form method="post" action="{% url 'mail:action' %}{% querystring %}">
+          {% csrf_token %}
+          <input type="hidden" name="items" value="{{ item.pk }}">
+          <input type="hidden" name="label_id" value="{{ label.pk }}">
+          <button class="tag" name="action" value="unlabel" title="Remove label">
+            <span class="dot {{ label.color }}"></span>{{ label.name }} {% icon "close" %}
+          </button>
+        </form>
+      {% endfor %}
+      {% if labels %}
+        <details class="label-picker">
+          <summary>{% icon "tag" %} Label</summary>
+          <form method="post" class="actions" action="{% url 'mail:action' %}{% querystring %}">
+            {% csrf_token %}<input type="hidden" name="items" value="{{ item.pk }}">
+            <select name="label_id" aria-label="Label">
+              {% for label in labels %}<option value="{{ label.pk }}">{{ label.name }}</option>{% endfor %}
+            </select>
+            <button class="quiet" name="action" value="label">Apply</button>
+          </form>
+        </details>
+      {% endif %}
+    </div>
+    <div class="byline">
+      <span class="avatar color-{{ letter.sender.color }}">{{ letter.sender.initials }}</span>
+      <div>
+        <strong>{{ letter.sender.name }}</strong>
+        <small>{{ letter.sender.address }}</small>
+      </div>
+      <time>{{ letter.sent_at|date:"j M, H:i" }}</time>
+    </div>
+    <div class="recipients">
+      <div>To {{ letter.to|default:"undisclosed recipients" }}</div>
+      {% if letter.cc %}<div>Cc {{ letter.cc }}</div>{% endif %}
+      {% if item.is_author and letter.bcc %}<div>Bcc {{ letter.bcc }}</div>{% endif %}
+    </div>
+    <div class="letter">{{ letter.body }}</div>
+    {% for file in letter.attachments.all %}
+      <a class="file" href="{% url 'mail:download' file.pk %}">
+        <b>{{ file.extension }}</b>
+        <span class="clip">{{ file.name }}<small>{{ file.size|filesizeformat }}</small></span>
+        {% icon "download" %}
+      </a>
+    {% endfor %}
+    <div class="actions responses">
+      <a class="quiet" href="{% url 'mail:respond' item.pk 'reply' %}">{% icon "reply" %} Reply</a>
+      <a class="quiet" href="{% url 'mail:respond' item.pk 'reply-all' %}">Reply all</a>
+      <a class="quiet" href="{% url 'mail:respond' item.pk 'forward' %}">{% icon "forward" %} Forward</a>
+    </div>
+    {% if conversation %}
+      <h3>In this conversation</h3>
+      {% for other in conversation %}
+        <a class="thread-link" href="{% querystring open=other.pk %}">
+          <strong>{{ other.message.sender.name }}</strong>
+          <span class="clip">{{ other.message.body|truncatechars:100 }}</span>
+          <time>{{ other.received_at|mail_time }}</time>
+        </a>
+      {% endfor %}
+    {% endif %}
+  </div>
+</section>

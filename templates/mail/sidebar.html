@@ -1,0 +1,47 @@
+{% load mail_ui %}
+<aside class="sidebar">
+  {% include "brand.html" %}
+  <a class="primary compose-link" href="{% url 'mail:compose' %}">{% icon "edit" %} Compose</a>
+  <nav aria-label="Mail folders">
+    <a href="{% url 'mail:inbox' %}?folder=inbox" {% if folder == 'inbox' %}aria-current="page"{% endif %}>
+      {% icon 'inbox' %} Inbox {% if unread %}<span class="count">{{ unread }}</span>{% endif %}
+    </a>
+    <a href="{% url 'mail:inbox' %}?folder=starred" {% if folder == 'starred' %}aria-current="page"{% endif %}>
+      {% icon 'starred' %} Starred
+    </a>
+    <a href="{% url 'mail:inbox' %}?folder=sent" {% if folder == 'sent' %}aria-current="page"{% endif %}>
+      {% icon 'sent' %} Sent
+    </a>
+    <a href="{% url 'mail:inbox' %}?folder=drafts" {% if folder == 'drafts' %}aria-current="page"{% endif %}>
+      {% icon 'drafts' %} Drafts {% if draft_count %}<span class="count">{{ draft_count }}</span>{% endif %}
+    </a>
+    <a href="{% url 'mail:inbox' %}?folder=archive" {% if folder == 'archive' %}aria-current="page"{% endif %}>
+      {% icon 'archive' %} Archive
+    </a>
+    <a href="{% url 'mail:inbox' %}?folder=all" {% if folder == 'all' %}aria-current="page"{% endif %}>
+      {% icon 'all' %} All mail
+    </a>
+    <a href="{% url 'mail:inbox' %}?folder=trash" {% if folder == 'trash' %}aria-current="page"{% endif %}>
+      {% icon 'trash' %} Trash
+    </a>
+  </nav>
+  <div class="label-heading">
+    <span>Labels</span>
+    <a href="{% url 'mail:inbox' %}?new_label=1" class="icon-button" title="New label" aria-label="New label">{% icon "plus" %}</a>
+  </div>
+  <nav class="label-list" aria-label="Labels">
+    {% for label in labels %}
+      <a href="{% url 'mail:inbox' %}?folder=label&amp;label={{ label.pk }}" {% if active_label == label %}aria-current="page"{% endif %}>
+        <span class="dot {{ label.color }}"></span><span class="clip">{{ label.name }}</span>
+      </a>
+    {% empty %}
+      <a class="subtle" href="{% url 'mail:inbox' %}?new_label=1">Create a label</a>
+    {% endfor %}
+  </nav>
+  <div class="side-bottom">
+    <a class="clip" href="{% url 'accounts:profile' %}" title="{{ user.address }}">{{ user.address }}</a>
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}<button class="quiet">{% icon "logout" %} Sign out</button>
+    </form>
+  </div>
+</aside>
