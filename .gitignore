@@ -30,3 +30,7 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local training data and trusted model artifacts
+/ml_data/
+/ml_artifacts/

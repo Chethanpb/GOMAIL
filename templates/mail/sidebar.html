@@ -6,6 +6,11 @@
     <a href="{% url 'mail:inbox' %}?folder=inbox" {% if folder == 'inbox' %}aria-current="page"{% endif %}>
       {% icon 'inbox' %} Inbox {% if unread %}<span class="count">{{ unread }}</span>{% endif %}
     </a>
+    {% for category in categories %}
+      <a class="category-link" href="{% url 'mail:inbox' %}?folder={{ category }}" {% if folder == category %}aria-current="page"{% endif %}>
+        <span class="category-dot cat-{{ category }}"></span>{{ category|title }}
+      </a>
+    {% endfor %}
     <a href="{% url 'mail:inbox' %}?folder=starred" {% if folder == 'starred' %}aria-current="page"{% endif %}>
       {% icon 'star' %} Starred
     </a>

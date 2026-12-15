@@ -4,6 +4,7 @@ from django.db.models import F
 from django.shortcuts import get_object_or_404
 
 from mail.models import MailboxItem, Message
+from mail.ml.text import CATEGORIES
 
 Folder = MailboxItem.Folder
 
@@ -24,7 +25,9 @@ def apply_action(user, item_ids, action, label_id=None):
     if not items.exists():
         raise ValidationError("Select at least one message.")
 
-    if action == "read":
+    if action.startswith("category:") and action[9:] in CATEGORIES:
+        items.filter(role=MailboxItem.Role.RECIPIENT).update(category=action[9:])
+    elif action == "read":
         items.update(is_read=True)
     elif action == "unread":
         items.update(is_read=False)

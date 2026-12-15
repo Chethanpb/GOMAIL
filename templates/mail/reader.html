@@ -22,6 +22,29 @@
   </div>
   <div class="reading-body">
     <h2>{{ letter.title }}</h2>
+    {% if not item.is_author %}
+      <details class="classification">
+        <summary>{% if item.category %}{{ item.category|title }}{% else %}Unclassified{% endif %} · Review category</summary>
+        {% if item.prediction %}
+          <p>Model prediction <strong>{{ item.prediction|title }}</strong></p>
+          {% if item.signals %}<p>Terms that favored this prediction over the next choice <strong>{{ item.signals|join:", " }}</strong></p>{% endif %}
+        {% else %}
+          <p>No model prediction is available for this message.</p>
+        {% endif %}
+        <form method="post" action="{% url 'mail:action' %}{% querystring %}">
+          {% csrf_token %}
+          <input type="hidden" name="items" value="{{ item.pk }}">
+          <label>My category
+            <select name="action">
+              {% for category in categories %}
+                <option value="category:{{ category }}" {% if category == item.category %}selected{% endif %}>{{ category|title }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <button class="quiet" type="submit">Save category</button>
+        </form>
+      </details>
+    {% endif %}
     <div class="tags">
       {% for label in item.labels.all %}
         <form method="post" action="{% url 'mail:action' %}{% querystring %}">
@@ -51,6 +74,7 @@
       <div>
         <strong>{{ letter.sender.name }}</strong>
         <small>{{ letter.sender.address }}</small>
+        {% if letter.sender.is_sample_sender %}<small>Sample message · Replies unavailable</small>{% endif %}
       </div>
       <time>{{ letter.sent_at|date:"j M, H:i" }}</time>
     </div>
@@ -68,8 +92,10 @@
       </a>
     {% endfor %}
     <div class="actions responses">
+      {% if not letter.sender.is_sample_sender %}
       <a class="quiet" href="{% url 'mail:respond' item.pk 'reply' %}">{% icon "reply" %} Reply</a>
       <a class="quiet" href="{% url 'mail:respond' item.pk 'reply-all' %}">Reply all</a>
+      {% endif %}
       <a class="quiet" href="{% url 'mail:respond' item.pk 'forward' %}">{% icon "forward" %} Forward</a>
     </div>
     {% if conversation %}

@@ -1,5 +1,5 @@
 .auth {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(450px, 47%) 1fr;
   padding: 18px;
@@ -8,7 +8,7 @@
 .account-panel {
   width: min(78%, 420px);
   margin: auto;
-  min-height: calc(100vh - 36px);
+  min-height: calc(100dvh - 36px);
   padding: 28px 0;
   display: flex;
   align-items: flex-start;
@@ -38,7 +38,13 @@
   border-radius: 26px;
   overflow: hidden;
 }
-.art img { width: 100%; max-width: 780px; }
+.art img { width: 100%; max-width: 780px; max-height: calc(100dvh - 36px); object-fit: contain; }
+@media (max-height: 820px) {
+  .account-panel { gap: 14px; padding-block: 8px; }
+  .account-body form { margin-block: 14px; gap: 10px; }
+  .account-body input:not([type=checkbox]) { padding-block: 9px; }
+  .account-body .primary { min-height: 42px; }
+}
 @media (max-width: 830px) {
   .auth { display: block; }
   .account-panel { width: min(94%, 440px); }

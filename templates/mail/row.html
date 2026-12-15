@@ -7,6 +7,7 @@
       {% if item.is_author %}To {{ item.message.to|default:item.message.cc|default:item.message.bcc }}{% else %}{{ item.message.sender.name }}{% endif %}
     </span>
     <span class="preview clip">
+      {% if item.category %}<span class="category-chip cat-{{ item.category }}">{{ item.category|title }}</span>{% endif %}
       <span class="subject">{{ item.message.title }}</span>
       <span class="snippet">{{ item.message.body|truncatechars:120 }}</span>
     </span>

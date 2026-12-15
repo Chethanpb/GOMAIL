@@ -1,120 +1,71 @@
 # GoMail
 
-[![GoMail tests](https://github.com/Chethanpb/GOMAIL/actions/workflows/tests.yml/badge.svg)](https://github.com/Chethanpb/GOMAIL/actions/workflows/tests.yml)
+GoMail is a Django webmail application for users on the same server. It supports drafts, attachments, threaded replies, search, labels and bulk actions. Addresses default to `username@gomail.test`. Delivery is internal. The app does not connect to external mail providers.
 
-GoMail is a Django webmail app for people on the same installation. Create two accounts, send a message from one, and open the other inbox to read it. You can also send a note to yourself.
+## Project structure
 
-The default address format is `username@gomail.test`. Delivery takes place inside GoMail. There is no connection to Gmail, Outlook, SMTP, or IMAP.
+| Module | Responsibility |
+| --- | --- |
+| [config](config/) | Django settings, database configuration and URL routing |
+| [accounts](accounts/) | Registration, authentication, profiles and signatures |
+| [mail/models.py](mail/models.py) | Shared messages and attachments, plus each user's mailbox state, labels and categories |
+| [mail/views](mail/views/) | Compose, autosave, send, mailbox and download requests |
+| [mail/services/compose.py](mail/services/compose.py) | Draft versions, replies and forwarding |
+| [mail/services/recipients.py](mail/services/recipients.py) | Address validation and duplicate removal across To, Cc and Bcc |
+| [mail/services/delivery.py](mail/services/delivery.py) | Classifies each message once and saves the sender and recipient copies in one transaction |
+| [mail/services/attachments.py](mail/services/attachments.py) | File access and upload limits of five files and 10 MB per message |
+| [mail/services/actions.py](mail/services/actions.py) | Folder changes, stars, labels, category corrections and deletion |
+| [mail/queries.py](mail/queries.py) | Inbox filters, search and conversations scoped to the signed-in user |
+| [templates](templates/) and [static](static/) | Django templates, responsive layouts, draft autosave and keyboard shortcuts |
 
-## Run on Windows
+## Email classification
 
-Use Python 3.12 or newer. The commands below work in PowerShell without activating the virtual environment.
+GoMail assigns each incoming message to Primary, Promotions or Spam. All three remain visible in the Inbox. **Review category** shows the terms that influenced the prediction. A correction changes only the recipient's copy and leaves the original prediction available for comparison.
+
+- [data.py](mail/ml/data.py) verifies and reads the [SpamAssassin](https://spamassassin.apache.org/old/publiccorpus/) and [imnim](https://huggingface.co/datasets/imnim/multiclass-email-classification) datasets. It removes duplicates and groups messages by normalized subject to keep related examples together.
+- [text.py](mail/ml/text.py) normalizes subjects and bodies, including addresses, links and numbers.
+- [train.py](mail/ml/train.py) fits TF-IDF on words and adjacent word pairs inside each training fold. It compares Complement Naive Bayes, logistic regression and a linear SVM using four-fold cross-validation. The linear SVM achieved the highest mean macro F1 at 92.24%.
+- [predict.py](mail/ml/predict.py) loads the saved scikit-learn pipeline, predicts a category and ranks terms by their contribution to the winning score over the next closest class. Delivery still works if the model is unavailable.
+- [chart.py](mail/ml/chart.py) generates the [model comparison and confusion matrix](ml_results.svg) from the [evaluation results](ml_results.json).
+
+### Test results
+
+The dataset contained 6,561 messages. Model selection used 5,248 messages. The selected linear SVM classified 1,277 of the 1,313 held-out messages correctly, giving **97.26% accuracy**.
+
+| Category | Precision | Recall | F1 | Messages |
+| --- | ---: | ---: | ---: | ---: |
+| Primary | 98.00% | 98.00% | 98.00% | 900 |
+| Promotions | 87.27% | 77.42% | 82.05% | 62 |
+| Spam | 96.93% | 98.86% | 97.88% | 351 |
+| Macro average | 94.07% | 91.43% | 92.65% | |
+
+Promotions and Spam each came from a single source. The model may pick up differences between datasets, so these scores may differ on new mail. The [ML guide](ML_GUIDE.md) covers label mapping, evaluation and example predictions.
+
+## Local setup
+
+Use Python 3.12 or later. SQLite is the default database. From the repository root, run the following in PowerShell.
 
 ```powershell
-git clone https://github.com/Chethanpb/GOMAIL.git
-Set-Location GOMAIL
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py runserver
-```
-
-Open [127.0.0.1:8000](http://127.0.0.1:8000/) and choose **Create an account**. SQLite is ready after migration. No separate database server, Node build, or API key is required.
-
-### Try a sample inbox
-
-For a populated inbox, run this command **after migration and before registering anyone**.
-
-```powershell
-.\.venv\Scripts\python.exe manage.py seed_demo
-```
-
-The command creates fictional accounts, messages, labels, a draft and an attachment. It prints Tara's address and a random password shared by these demo accounts. It runs only in debug mode on a database with no users. Use it only for local development.
-
-Sign in as Tara, open **Friday design review**, and reply to Arjun. Sign in as `arjun` in a private browser window to read the reply. Refresh the inbox to see new deliveries.
-
-### Run on Linux or macOS
-
-```sh
-git clone https://github.com/Chethanpb/GOMAIL.git
-cd GOMAIL
-python3 -m venv .venv
-source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python manage.py migrate
+python -m mail.ml.train
 python manage.py runserver
 ```
 
-## What you can do
+On Linux or macOS, use `python3 -m venv .venv` and `source .venv/bin/activate` for the first two steps.
 
-- Sign in with a username or full address. Change your display name, signature, and password.
-- Compose plain-text messages with To, Cc and Bcc. Use commas or semicolons between recipients. A message can reach up to 30 different accounts.
-- Save drafts, reopen them, and reply, reply all, or forward. Text autosaves after a pause. Use **Save draft** or **Send** to save attachment changes.
-- Attach up to five files totaling 10 MB. A forward includes the original files. Replies stay in the original conversation.
-- Search by sender, recipient, subject or body. Filter by unread status or attachments. Search covers delivered mail outside Trash. Drafts have their own folder.
-- Star and label individual messages. Select up to 25 messages on one page for bulk read, unread, archive, restore or trash actions as available in that folder.
-- Use `/` to focus search or `C` to compose while outside a text field. On small screens, open the menu to switch folders.
+The first training run downloads the datasets and saves the pipeline to `ml_artifacts/classifier.joblib`. Datasets and model files stay local. Restart Django after retraining.
 
-## Where to change a feature
-
-| Feature | Starting point |
-| --- | --- |
-| Registration, sign-in and profiles | [accounts/forms.py](accounts/forms.py), [accounts/views.py](accounts/views.py) |
-| Tables and relationships | [mail/models.py](mail/models.py) |
-| Compose, autosave and send requests | [mail/views/compose.py](mail/views/compose.py) |
-| Draft versions, replies and forwarding | [mail/services/compose.py](mail/services/compose.py) |
-| Recipient validation and deduplication | [mail/services/recipients.py](mail/services/recipients.py) |
-| Mailbox delivery | [mail/services/delivery.py](mail/services/delivery.py) |
-| File limits and access | [mail/services/attachments.py](mail/services/attachments.py) |
-| Inbox, search, filters and conversations | [mail/queries.py](mail/queries.py) |
-| Folder moves, labels and deletion | [mail/services/actions.py](mail/services/actions.py) |
-| Web pages | [templates/mail](templates/mail), [templates/accounts](templates/accounts) |
-| Styles and browser behavior | [static](static) |
-| Tests | [accounts/tests.py](accounts/tests.py), [mail/tests](mail/tests), [browser_checks.py](browser_checks.py) |
-
-### Follow a message through the code
-
-1. The editor posts a draft ID and version to `mail.views.compose.submit`. The server gets the sender from the signed-in session.
-2. `save_draft` writes the text and explicit file changes. A version check prevents a stale tab from overwriting another edit.
-3. `deliver` locks the draft and validates every recipient. If any address fails, the draft stays available and nobody receives a partial delivery.
-4. A single transaction creates an author copy in Sent and a recipient copy in each Inbox. These rows point to the same message. Folder, read status, stars and labels belong to each copy.
-5. Opening a conversation checks the signed-in user's copies. Deleting a copy permanently removes that user's access. The message and its files are deleted when the last copy is gone.
+Open [GoMail](http://127.0.0.1:8000/) and create an account. In debug mode, run `python manage.py sample_inbox USERNAME` to add 12 fictional messages to an existing account after training. For an empty database, `python manage.py seed_demo` creates demo accounts and prints the login details.
 
 ## Tests
 
-Run these commands with the virtual environment active. In PowerShell you can also replace `python` with `.\.venv\Scripts\python.exe`.
-
-```sh
-python manage.py check
-python manage.py makemigrations --check --dry-run
-python manage.py test -v 2
-```
-
-For the optional Chromium tests, install the browser dependencies separately.
+Run `python manage.py test` for account, mail and classification tests. The saved-model checks require a trained pipeline.
 
 ```sh
 python -m pip install -r requirements-browser.txt
 python -m playwright install chromium
-python manage.py test browser_checks -v 2
+python manage.py test browser_checks
 ```
-
-The browser tests use a temporary test database. They cover desktop autosave, attachment delivery, starring, mobile navigation and replying.
-
-## Configuration
-
-Set environment variables in the shell or hosting environment before starting Django. See [config/settings.py](config/settings.py).
-
-| Variable | Local default | Purpose |
-| --- | --- | --- |
-| `GOMAIL_DOMAIN` | `gomail.test` | Address suffix for internal mail. Set it before creating users. Changing it does not enable internet mail. |
-| `GOMAIL_TIME_ZONE` | `Asia/Kolkata` | Display time zone |
-| `GOMAIL_DB` | `db.sqlite3` | Local SQLite file |
-| `GOMAIL_DEBUG` | `1` | Set to `0` outside local development |
-| `GOMAIL_SECRET_KEY` | Generated locally | Required with debug disabled |
-| `GOMAIL_HOSTS` | Loopback hosts | Comma-separated hostnames |
-
-For MySQL, run `python -m pip install -r requirements-mysql.txt` and set `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD`. Optional `MYSQL_HOST` and `MYSQL_PORT` default to `127.0.0.1` and `3306`. Create the empty database with the `utf8mb4` character set, then run migrations against it. Changing the database setting does not move existing data.
-
-## Deployment considerations
-
-The defaults target local development. Before opening registration on a public host, configure HTTPS, a production application server, static-file serving, upload size limits, login throttling, backups and an attachment scanning policy. Run `python manage.py check --deploy` with the production settings. This version stores message text and file bytes in the database and has no end-to-end encryption. Move attachment storage behind the existing access checks if mailbox volume grows.

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 355" role="img">
+<title>GoMail model comparison and held-out confusion matrix</title>
+<rect width="900" height="355" rx="16" fill="#f5f6fc"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#20243c">
+<text x="28" y="42" font-size="22" fill="#20243c" text-anchor="start">Validation · mean macro F1</text>
+<text x="466" y="42" font-size="22" fill="#20243c" text-anchor="start">Test · predicted category</text>
+<text x="28" y="84" font-size="15" fill="#20243c" text-anchor="start">Majority baseline</text>
+<text x="400" y="84" font-size="15" fill="#20243c" text-anchor="end">27.12%</text>
+<rect x="28" y="93" width="372" height="10" rx="5" fill="#dfe2ef"/>
+<rect x="28" y="93" width="100.87089458183355" height="10" rx="5" fill="#6562cd"/>
+<text x="28" y="137" font-size="15" fill="#20243c" text-anchor="start">Complement NB</text>
+<text x="400" y="137" font-size="15" fill="#20243c" text-anchor="end">91.20%</text>
+<rect x="28" y="146" width="372" height="10" rx="5" fill="#dfe2ef"/>
+<rect x="28" y="146" width="339.2726681660858" height="10" rx="5" fill="#6562cd"/>
+<text x="28" y="190" font-size="15" fill="#20243c" text-anchor="start">Logistic regression</text>
+<text x="400" y="190" font-size="15" fill="#20243c" text-anchor="end">90.40%</text>
+<rect x="28" y="199" width="372" height="10" rx="5" fill="#dfe2ef"/>
+<rect x="28" y="199" width="336.2893016780896" height="10" rx="5" fill="#6562cd"/>
+<text x="28" y="243" font-size="15" fill="#20243c" text-anchor="start">Linear SVM</text>
+<text x="400" y="243" font-size="15" fill="#20243c" text-anchor="end">92.24%</text>
+<rect x="28" y="252" width="372" height="10" rx="5" fill="#dfe2ef"/>
+<rect x="28" y="252" width="343.1508181040502" height="10" rx="5" fill="#18785f"/>
+<text x="613" y="84" font-size="14" fill="#20243c" text-anchor="middle">Primary</text>
+<text x="466" y="132" font-size="14" fill="#20243c" text-anchor="start">Primary</text>
+<rect x="565" y="99" width="96" height="58" rx="6" fill="#18785f"/>
+<text x="613" y="135" font-size="20" fill="white" text-anchor="middle">882</text>
+<rect x="665" y="99" width="96" height="58" rx="6" fill="#e3e6f4"/>
+<text x="713" y="135" font-size="20" fill="#20243c" text-anchor="middle">7</text>
+<rect x="765" y="99" width="96" height="58" rx="6" fill="#e3e6f4"/>
+<text x="813" y="135" font-size="20" fill="#20243c" text-anchor="middle">11</text>
+<text x="713" y="84" font-size="14" fill="#20243c" text-anchor="middle">Promotions</text>
+<text x="466" y="194" font-size="14" fill="#20243c" text-anchor="start">Promotions</text>
+<rect x="565" y="161" width="96" height="58" rx="6" fill="#e3e6f4"/>
+<text x="613" y="197" font-size="20" fill="#20243c" text-anchor="middle">14</text>
+<rect x="665" y="161" width="96" height="58" rx="6" fill="#18785f"/>
+<text x="713" y="197" font-size="20" fill="white" text-anchor="middle">48</text>
+<rect x="765" y="161" width="96" height="58" rx="6" fill="#e3e6f4"/>
+<text x="813" y="197" font-size="20" fill="#20243c" text-anchor="middle">0</text>
+<text x="813" y="84" font-size="14" fill="#20243c" text-anchor="middle">Spam</text>
+<text x="466" y="256" font-size="14" fill="#20243c" text-anchor="start">Spam</text>
+<rect x="565" y="223" width="96" height="58" rx="6" fill="#e3e6f4"/>
+<text x="613" y="259" font-size="20" fill="#20243c" text-anchor="middle">4</text>
+<rect x="665" y="223" width="96" height="58" rx="6" fill="#e3e6f4"/>
+<text x="713" y="259" font-size="20" fill="#20243c" text-anchor="middle">0</text>
+<rect x="765" y="223" width="96" height="58" rx="6" fill="#18785f"/>
+<text x="813" y="259" font-size="20" fill="white" text-anchor="middle">347</text>
+<text x="28" y="324" font-size="15" fill="#20243c" text-anchor="start">Winner · Linear SVM   /   Test macro F1 · 92.65%</text>
+<text x="466" y="324" font-size="15" fill="#20243c" text-anchor="start">Rows show actual labels for 1,313 messages.</text>
+</g></svg>

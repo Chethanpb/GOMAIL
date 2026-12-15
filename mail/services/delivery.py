@@ -3,6 +3,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from mail.models import MailboxItem, Message
+from mail.ml.predict import classify
 from .recipients import resolve_recipients
 
 
@@ -26,12 +27,14 @@ def deliver(draft, sender):
         is_read=True,
     )
     copies = [sent_copy]
+    classification = classify(message.subject, message.body)
     for user in recipients:
         copy = MailboxItem(
             message=message,
             owner=user,
             role=MailboxItem.Role.RECIPIENT,
             folder=MailboxItem.Folder.INBOX,
+            **classification,
             received_at=message.sent_at,
         )
         copies.append(copy)

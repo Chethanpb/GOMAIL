@@ -6,11 +6,13 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 
 from .models import Attachment, MailboxItem
+from .ml.text import CATEGORIES
 from .services.compose import drafts_for
 
 Folder = MailboxItem.Folder
 FOLDERS = {
     "inbox": "Inbox",
+    **{category: category.title() for category in CATEGORIES},
     "starred": "Starred",
     "sent": "Sent",
     "drafts": "Drafts",
@@ -23,6 +25,7 @@ FOLDERS = {
 
 def navigation(user):
     return {
+        "categories": CATEGORIES,
         "unread": user.mailbox.filter(folder=Folder.INBOX, is_read=False).count(),
         "draft_count": drafts_for(user).count(),
         "labels": user.labels.all(),
@@ -54,7 +57,9 @@ def folder_items(user, folder, label, term, kind):
         return drafts.order_by("-updated_at")
 
     items = user.mailbox.select_related("message__sender").prefetch_related("labels")
-    if folder in Folder.values:
+    if folder in CATEGORIES:
+        items = items.filter(folder=Folder.INBOX, category=folder)
+    elif folder in Folder.values:
         items = items.filter(folder=folder)
     else:
         items = items.exclude(folder=Folder.TRASH)

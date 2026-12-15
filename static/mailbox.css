@@ -1,5 +1,5 @@
 /* Shell and navigation */
-.shell { display: grid; grid-template-columns: 226px minmax(0, 1fr); min-height: 100vh; }
+.shell { display: grid; grid-template-columns: 226px minmax(0, 1fr); height: 100dvh; }
 .sidebar {
   background: var(--panel);
   border-right: 1px solid var(--line);
@@ -135,7 +135,9 @@ kbd { border: 1px solid #d5d9e5; border-radius: 5px; padding: 2px 6px; font-size
 .bulk-actions { display: flex; margin-left: auto; }
 .pagination { font-size: .82rem; color: var(--muted); min-height: 44px; border-top: 1px solid var(--line); border-bottom: 0; justify-content: flex-end; }
 .pagination a { display: flex; padding: 3px 6px; color: inherit; }
-.rows { overflow-y: auto; flex: 1; }
+.rows { overflow-y: auto; flex: 1; min-height: 0; }
+.list-pane > :not(.rows) { flex-shrink: 0; }
+.list-pane:has(.empty) { overflow-y: auto; }
 .mail-row {
   display: flex;
   align-items: center;
@@ -178,7 +180,7 @@ time { white-space: nowrap; }
 .starred .icon { fill: #ffca59; stroke: #e99f20; }
 .reading .mail-row { gap: 10px; padding-right: 10px; }
 .reading .open-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
-.reading .preview { grid-column: 1/-1; display: grid; gap: 4px; }
+.reading .preview { grid-column: 1/-1; }
 .reading .snippet, .reading .subject { overflow: hidden; text-overflow: ellipsis; }
 .reading .snippet { font-size: .83rem; }
 .reading .snippet::before { content: none; }
@@ -258,4 +260,69 @@ time { white-space: nowrap; }
   .responses .quiet { padding: 9px; font-size: .85rem; }
   .reading-body { padding: 22px 17px; }
   .byline { flex-wrap: wrap; }
+}
+
+/* Inbox categories */
+.sidebar nav .category-link { padding: 6px 12px 6px 46px; font-size: .86rem; gap: 10px; }
+.cat-primary { --tone: #146552; --tint: #e3f6ef; }
+.cat-promotions { --tone: #5343ae; --tint: #eeeaff; }
+.cat-spam { --tone: #9e3728; --tint: #ffede8; }
+.category-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); }
+.category-chip {
+  background: var(--tint); color: var(--tone); border-radius: 6px; padding: 2px 6px;
+  font-size: .74rem; font-weight: 600; width: fit-content; margin-right: 5px;
+}
+.classification { margin-top: 12px; font-size: .88rem; color: var(--muted); overflow-wrap: anywhere; }
+.classification summary { color: var(--accent); font-weight: 600; }
+.classification p { margin: 8px 0; }
+.classification select { padding: 6px; }
+
+/* Keep category and subject together in narrow message lists. */
+.reading .preview, .preview:has(.category-chip) {
+  display: flex; align-items: center; min-width: 0; overflow: hidden;
+}
+.preview .category-chip { flex: none; margin-right: 8px; }
+.preview .subject { overflow: hidden; text-overflow: ellipsis; flex: 0 0 auto; max-width: 65%; }
+.preview .snippet { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.reading .open-row .preview { display: flex; flex-wrap: wrap; row-gap: 4px; }
+.reading .preview .subject { flex: 1 1 40%; min-width: 0; max-width: none; }
+.reading .preview .snippet { flex-basis: 100%; }
+@media (max-width: 960px) {
+  .open-row .preview { display: flex; flex-wrap: wrap; row-gap: 4px; }
+  .preview .subject { flex: 1 1 40%; min-width: 0; max-width: none; }
+  .preview .snippet { flex-basis: 100%; }
+  .preview .snippet::before { content: none; }
+}
+@media (max-height: 860px) {
+  .sidebar .brand { min-height: 60px; }
+  .sidebar { padding-bottom: 8px; }
+  .sidebar nav { gap: 1px; }
+  .sidebar nav a { padding-block: 8px; }
+  .sidebar nav .category-link, .sidebar .label-list a { padding-block: 5px; }
+  .compose-link { margin: 2px 3px 12px; min-height: 40px; }
+  .label-heading { margin-top: 10px; padding-top: 4px; }
+  .sidebar .label-list { margin-bottom: 8px; }
+  .side-bottom { padding-top: 8px; }
+  .side-bottom button { padding-block: 6px; }
+  .topbar { height: 62px; }
+  .shell main { padding-bottom: 10px; }
+  .heading { padding-block: 10px 5px; }
+  .tabs a { padding-block: 7px 9px; }
+  .open-row { padding-block: 10px; }
+  .pagination { min-height: 34px; }
+  .reading-body { padding-block: 16px; }
+}
+@media (max-height: 700px) {
+  .sidebar nav a { padding-block: 5px; }
+  .sidebar nav .category-link { padding-block: 3px; }
+  .sidebar .brand { min-height: 48px; }
+  .compose-link { margin-bottom: 6px; }
+}
+@media (max-width: 790px) {
+  .shell main { padding-bottom: 0; }
+  .bulk { padding-right: 8px; gap: 6px; }
+  .open-row { padding-block: 12px; }
+  .reader-tools { flex-wrap: wrap; gap: 4px; }
+  .reader-tools .actions { flex-wrap: wrap; }
+  .label-picker select { max-width: 45vw; }
 }

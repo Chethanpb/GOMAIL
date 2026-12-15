@@ -68,7 +68,7 @@ def action(request):
     if len(ids) > 25:
         return HttpResponseBadRequest("Select up to 25 messages at a time.")
     item_ids = [positive_id(value) for value in ids]
-    operation = request.POST.get("action")
+    operation = request.POST.get("action", "")
     label_id = None
     if operation in ("label", "unlabel"):
         label_id = positive_id(request.POST.get("label_id"))

@@ -1,21 +1,27 @@
 """Optional real-browser checks. Run with python manage.py test browser_checks."""
 
+import os
 import re
+from unittest import skipUnless
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.core.management import call_command
 from django.test import override_settings
 from playwright.sync_api import expect, sync_playwright
 
 from mail.management.commands.seed_demo import create_demo
+from mail.ml.text import MODEL
 
 
 @override_settings(DEBUG=True)
 class BrowserChecks(StaticLiveServerTestCase):
     def setUp(self):
         self.address, self.password = create_demo()
+        if MODEL.exists():
+            call_command("sample_inbox", "tara")
         engine = sync_playwright().start()
         self.addCleanup(engine.stop)
-        browser = engine.chromium.launch()
+        browser = engine.chromium.launch(channel=os.getenv("GOMAIL_BROWSER_CHANNEL"))
         self.addCleanup(browser.close)
         self.page = browser.new_page(viewport={"width": 1440, "height": 900})
         self.page.set_default_timeout(8000)
@@ -71,6 +77,34 @@ class BrowserChecks(StaticLiveServerTestCase):
         expect(page.locator(".file")).to_contain_text("hello.txt")
         page.locator(".reader-tools").get_by_role("button", name="Star", exact=True).click()
         expect(page.locator(".reader-tools .starred")).to_be_visible()
+        self.assert_no_overflow()
+
+    @skipUnless(MODEL.exists(), "Requires the local classifier")
+    def test_sample_inbox_sizes(self):
+        self.sign_in()
+        page = self.page
+        for width, height in [(320, 568), (390, 844), (820, 720), (1101, 700), (1280, 720), (1366, 768), (1440, 900)]:
+            page.set_viewport_size({"width": width, "height": height})
+            self.assert_no_overflow()
+            self.assertLessEqual(page.locator(".pagination").bounding_box()["y"] + 32, height)
+            if width > 790:
+                self.assertTrue(page.locator(".sidebar").evaluate("el => el.scrollHeight <= el.clientHeight + 1"), width)
+            page.get_by_text("Team meeting tomorrow at 10", exact=True).click()
+            expect(page.locator(".byline")).to_contain_text("riya@studio.example")
+            expect(page.locator(".responses")).not_to_contain_text("Reply")
+            self.assert_no_overflow()
+            self.assertTrue(page.locator(".reader").evaluate("el => el.scrollWidth <= el.clientWidth + 1"), width)
+            page.get_by_role("link", name="Back to list").click()
+
+    def test_review_category(self):
+        self.sign_in()
+        page = self.page
+        page.get_by_text("Friday design review", exact=True).click()
+        page.locator(".classification summary").click()
+        page.locator(".classification select").select_option("category:promotions")
+        page.get_by_role("button", name="Save category").click()
+        page.get_by_role("link", name="Promotions", exact=True).click()
+        expect(page.get_by_text("Friday design review", exact=True)).to_be_visible()
         self.assert_no_overflow()
 
     def test_mobile_reply_and_navigation(self):
