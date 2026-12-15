@@ -1,4 +1,3 @@
-from unittest import skipUnless
 from unittest.mock import patch
 
 from django.test import SimpleTestCase
@@ -69,8 +68,8 @@ class ClassificationTests(MailTestCase):
             self.send()
         self.assertEqual(self.maya.mailbox.get().folder, "inbox")
 
-    @skipUnless(MODEL.exists(), "Train locally to test the saved model")
     def test_saved_artifact(self):
+        self.assertTrue(MODEL.is_file(), "The bundled classifier is missing")
         for subject, category in [
             ("Team meeting tomorrow at 10 please review the agenda", "primary"),
             ("Exclusive summer sale enjoy 50% off your next purchase shop now", "promotions"),

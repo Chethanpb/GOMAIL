@@ -4,7 +4,7 @@ GoMail uses supervised learning. Each training example has text and a known cate
 
 ## Give a two-minute demo
 
-On this machine the model is already trained and migrations have run. From the project folder, start Django in PowerShell.
+The trained model ships with GoMail. After installing dependencies and running migrations as described in the [README](README.md#local-setup), start Django in PowerShell.
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py runserver
@@ -98,7 +98,7 @@ For each present term, the explanation multiplies its TF-IDF value by the differ
 
 Each recipient has an independent category, original prediction and explanation. The Sent copy stays unchanged. Earlier mail is not retroactively classified. If the model is missing, unreadable or recognizes no terms, mail still arrives without a prediction. GoMail delivers between accounts on the same installation.
 
-## Reproduce the project
+## Optional retraining
 
 Follow the [README](README.md) for a new checkout. In an existing virtual environment use these commands from the repository root.
 
@@ -110,7 +110,7 @@ Follow the [README](README.md) for a new checkout. In an existing virtual enviro
 .\.venv\Scripts\python.exe -m mail.ml.predict "Exclusive summer sale" "Enjoy 50% off your next purchase shop now"
 ```
 
-Training writes `ml_artifacts/classifier.joblib`, `ml_results.json` and `ml_results.svg`. Restart Django after retraining to reload the cached model. Only load locally trained, trusted Joblib files. The raw data and model are excluded from Git. The first training run requires internet access. For a different dataset, review the labels and checksums and reserve a fresh test set before tuning.
+Training replaces `ml_artifacts/classifier.joblib`, `ml_results.json` and `ml_results.svg`. Restart Django after retraining to reload the cached model. Only load trusted Joblib files. The raw datasets stay local and require internet access on the first training run. For a different dataset, review the labels and checksums and reserve a fresh test set before tuning.
 
 ## A short interview explanation
 

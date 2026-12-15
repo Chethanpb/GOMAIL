@@ -43,6 +43,8 @@ Promotions and Spam each came from a single source. The model may pick up differ
 
 ## Local setup
 
+The repository includes the [trained TF-IDF and linear SVM pipeline](ml_artifacts/classifier.joblib). GoMail loads it on first use without downloading datasets or running training.
+
 Use Python 3.12 or later. SQLite is the default database. From the repository root, run the following in PowerShell.
 
 ```powershell
@@ -50,19 +52,18 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python manage.py migrate
-python -m mail.ml.train
 python manage.py runserver
 ```
 
 On Linux or macOS, use `python3 -m venv .venv` and `source .venv/bin/activate` for the first two steps.
 
-The first training run downloads the datasets and saves the pipeline to `ml_artifacts/classifier.joblib`. Datasets and model files stay local. Restart Django after retraining.
+Open [GoMail](http://127.0.0.1:8000/) and create an account. In debug mode, run `python manage.py sample_inbox USERNAME` to add 12 fictional messages to an existing account. For an empty database, `python manage.py seed_demo` creates demo accounts and prints the login details.
 
-Open [GoMail](http://127.0.0.1:8000/) and create an account. In debug mode, run `python manage.py sample_inbox USERNAME` to add 12 fictional messages to an existing account after training. For an empty database, `python manage.py seed_demo` creates demo accounts and prints the login details.
+Optional retraining with `python -m mail.ml.train` downloads the datasets and replaces the local pipeline and evaluation reports. Restart Django to load the new model.
 
 ## Tests
 
-Run `python manage.py test` for account, mail and classification tests. The saved-model checks require a trained pipeline.
+Run `python manage.py test` for account, mail and classification tests, including predictions from the bundled pipeline.
 
 ```sh
 python -m pip install -r requirements-browser.txt
