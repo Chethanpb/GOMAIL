@@ -17,7 +17,7 @@ from threadpoolctl import threadpool_limits
 
 from .chart import render
 from .data import dataset, messages
-from .text import CATEGORIES, MODEL, ROOT
+from .text import CATEGORIES, MODEL
 
 SEED = 42
 
@@ -70,7 +70,7 @@ def train():
     temp = MODEL.with_suffix(".tmp")
     joblib.dump(model, temp, compress=3)
     temp.replace(MODEL)
-    (ROOT / "ml_results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
+    (MODEL.parent / "ml_results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
     render(report)
 
 

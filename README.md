@@ -26,7 +26,6 @@ GoMail assigns each incoming message to Primary, Promotions or Spam. All three r
 - [text.py](mail/ml/text.py) normalizes subjects and bodies, including addresses, links and numbers.
 - [train.py](mail/ml/train.py) fits TF-IDF on words and adjacent word pairs inside each training fold. It compares Complement Naive Bayes, logistic regression and a linear SVM using four-fold cross-validation. The linear SVM achieved the highest mean macro F1 at 92.24%.
 - [predict.py](mail/ml/predict.py) loads the saved scikit-learn pipeline, predicts a category and ranks terms by their contribution to the winning score over the next closest class. Delivery still works if the model is unavailable.
-- [chart.py](mail/ml/chart.py) generates the [model comparison and confusion matrix](ml_results.svg) from the [evaluation results](ml_results.json).
 
 ### Test results
 
@@ -39,7 +38,7 @@ The dataset contained 6,561 messages. Model selection used 5,248 messages. The s
 | Spam | 96.93% | 98.86% | 97.88% | 351 |
 | Macro average | 94.07% | 91.43% | 92.65% | |
 
-Promotions and Spam each came from a single source. The model may pick up differences between datasets, so these scores may differ on new mail. The [ML guide](ML_GUIDE.md) covers label mapping, evaluation and example predictions.
+Promotions and Spam each came from a single source. The model may pick up differences between datasets, so these scores may differ on new mail.
 
 ## Local setup
 
@@ -59,14 +58,8 @@ On Linux or macOS, use `python3 -m venv .venv` and `source .venv/bin/activate` f
 
 Open [GoMail](http://127.0.0.1:8000/) and create an account. In debug mode, run `python manage.py sample_inbox USERNAME` to add 12 fictional messages to an existing account. For an empty database, `python manage.py seed_demo` creates demo accounts and prints the login details.
 
-Optional retraining with `python -m mail.ml.train` downloads the datasets and replaces the local pipeline and evaluation reports. Restart Django to load the new model.
+Optional retraining with `python -m mail.ml.train` downloads the datasets, updates the pipeline and writes local evaluation reports under `ml_artifacts/`. Restart Django to load the new model.
 
 ## Tests
 
 Run `python manage.py test` for account, mail and classification tests, including predictions from the bundled pipeline.
-
-```sh
-python -m pip install -r requirements-browser.txt
-python -m playwright install chromium
-python manage.py test browser_checks
-```

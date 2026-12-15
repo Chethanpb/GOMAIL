@@ -1,8 +1,8 @@
-"""Build the README chart from the same metrics as the JSON report."""
+"""Build the local evaluation chart from the same metrics as the JSON report."""
 import json
 from html import escape
 
-from .text import ROOT
+from .text import MODEL
 
 
 def render(report):
@@ -40,8 +40,8 @@ def render(report):
     label(28, 324, f'Winner · {report["winner"]}   /   Test macro F1 · {metrics["macro avg"]["f1-score"]:.2%}')
     label(466, 324, f'Rows show actual labels for {sum(report["test"].values()):,} messages.')
     parts.append("</g></svg>")
-    (ROOT / "ml_results.svg").write_text("\n".join(parts) + "\n", encoding="utf8")
+    (MODEL.parent / "ml_results.svg").write_text("\n".join(parts) + "\n", encoding="utf8")
 
 
 if __name__ == "__main__":
-    render(json.loads((ROOT / "ml_results.json").read_text(encoding="utf8")))
+    render(json.loads((MODEL.parent / "ml_results.json").read_text(encoding="utf8")))
